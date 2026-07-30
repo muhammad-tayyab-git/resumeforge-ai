@@ -29,6 +29,34 @@ resumeforge-ai/
 └── docs/          # Product spec & architecture docs
 ```
 
+## Quickstart
+
+```bash
+cp .env.example .env        # add your OPENAI_API_KEY
+docker compose up --build   # postgres + ai-service + backend
+
+# in a separate terminal
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+Each service also has its own README with instructions for running it standalone
+(`backend/README.md`, `ai-service/README.md`, `frontend/README.md`) — useful while
+iterating on one service at a time.
+
+## Current status (MVP)
+
+- [x] Upload resume (PDF/DOCX) + paste job description
+- [x] AI-tailored summary, skills, and project bullets (OpenAI)
+- [x] ATS score + matched/missing keyword breakdown
+- [ ] Download tailored resume as DOCX
+- [ ] Cover letter generator
+- [ ] "Explain changes" diff view
+- [ ] Interview question generator
+
+See [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) for the full roadmap.
+
 ## License
 
 MIT
