@@ -10,7 +10,7 @@ optional cover letter — instead of manually rewriting a resume for every appli
 
 ## Why this exists
 
-Applying to multiple roles (Java backend, SAP, data, etc.) usually means manually
+Applying to multiple roles usually means manually
 reworking the same base resume against each job description. This project automates
 that workflow end-to-end.
 
