@@ -18,3 +18,7 @@ mvn spring-boot:run
 - `GET /api/health`
 - `POST /api/tailor` (multipart) — fields: `resume` (file), `jobDescription` (text),
   `improvementNotes` (text, optional)
+
+- `POST /api/resume/docx` — body: the `TailorResponseDto` JSON from `/api/tailor` → returns `tailored-resume.docx`
+- `POST /api/cover-letter` — body: `{ resumeText, jobDescription, companyName?, tone? }`
+- `POST /api/interview-questions` — body: `{ jobDescription, resumeText? }`
