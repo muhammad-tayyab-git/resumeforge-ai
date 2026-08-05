@@ -1,7 +1,11 @@
-import type { TailorResult } from '../lib/api'
+import { useState } from 'react'
+import { downloadDocx, type TailorResult } from '../lib/api'
+import CoverLetterPanel from './CoverLetterPanel'
+import InterviewQuestionsPanel from './InterviewQuestionsPanel'
 
 interface Props {
   result: TailorResult
+  jobDescription: string
   onReset: () => void
 }
 
@@ -15,7 +19,28 @@ function ScoreRing({ score }: { score: number }) {
   )
 }
 
-export default function ResultsView({ result, onReset }: Props) {
+export default function ResultsView({ result, jobDescription, onReset }: Props) {
+  const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
+
+  async function handleDownload() {
+    setDownloading(true)
+    setDownloadError(null)
+    try {
+      const blob = await downloadDocx(result)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'tailored-resume.docx'
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'Download failed')
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       <div className="flex items-center justify-between bg-slate-800 rounded-xl p-6">
@@ -24,6 +49,14 @@ export default function ResultsView({ result, onReset }: Props) {
           <p className="text-slate-400 text-sm mt-1">
             Review the rewritten content below, then plug it into your resume.
           </p>
+          <button
+            onClick={handleDownload}
+            disabled={downloading}
+            className="mt-3 text-sm px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-500 disabled:opacity-40"
+          >
+            {downloading ? 'Preparing…' : 'Download as DOCX'}
+          </button>
+          {downloadError && <p className="text-xs text-red-400 mt-2">{downloadError}</p>}
         </div>
         <ScoreRing score={result.atsScore} />
       </div>
@@ -89,6 +122,9 @@ export default function ResultsView({ result, onReset }: Props) {
           </div>
         </div>
       </section>
+
+      <CoverLetterPanel resumeText={result.resumeText} jobDescription={jobDescription} />
+      <InterviewQuestionsPanel jobDescription={jobDescription} resumeText={result.resumeText} />
 
       <button
         onClick={onReset}

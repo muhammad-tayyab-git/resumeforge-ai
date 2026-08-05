@@ -5,12 +5,14 @@ import { tailorResume, type TailorResult } from './lib/api'
 
 function App() {
   const [result, setResult] = useState<TailorResult | null>(null)
+  const [jobDescription, setJobDescription] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(resume: File, jobDescription: string, improvementNotes: string) {
     setLoading(true)
     setError(null)
+    setJobDescription(jobDescription)
     try {
       const res = await tailorResume(resume, jobDescription, improvementNotes)
       setResult(res)
@@ -34,7 +36,7 @@ function App() {
 
       <main className="px-4 pb-16">
         {result ? (
-          <ResultsView result={result} onReset={() => setResult(null)} />
+          <ResultsView result={result} jobDescription={jobDescription} onReset={() => setResult(null)} />
         ) : (
           <UploadForm onSubmit={handleSubmit} loading={loading} error={error} />
         )}
