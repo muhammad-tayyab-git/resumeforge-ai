@@ -60,3 +60,66 @@ JOB DESCRIPTION:
 
     content = response.choices[0].message.content
     return json.loads(content)
+
+
+COVER_LETTER_SYSTEM_PROMPT = """You are a professional cover letter writer. Given a
+candidate's resume and a job description, write a concise, honest cover letter (3-4
+short paragraphs) that only references experience, skills, and projects actually
+present in the resume. Do not invent achievements. Match the requested tone.
+
+Respond ONLY with valid JSON: {"cover_letter": "string"}
+"""
+
+
+def generate_cover_letter(resume_text: str, job_description: str, company_name: str | None, tone: str) -> dict:
+    client = get_client()
+
+    user_prompt = f"""RESUME:
+{resume_text}
+
+JOB DESCRIPTION:
+{job_description}
+
+TONE: {tone}
+"""
+    if company_name:
+        user_prompt += f"COMPANY NAME: {company_name}\n"
+
+    response = client.chat.completions.create(
+        model=OPENAI_MODEL,
+        temperature=0.5,
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": COVER_LETTER_SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ],
+    )
+    return json.loads(response.choices[0].message.content)
+
+
+INTERVIEW_QUESTIONS_SYSTEM_PROMPT = """You are a technical interview coach. Given a job
+description (and optionally a candidate's resume), produce 8-12 likely interview
+questions covering the technologies, responsibilities, and seniority level implied by
+the job description. Mix technical and behavioral questions.
+
+Respond ONLY with valid JSON: {"questions": ["string", ...]}
+"""
+
+
+def generate_interview_questions(job_description: str, resume_text: str | None) -> dict:
+    client = get_client()
+
+    user_prompt = f"JOB DESCRIPTION:\n{job_description}\n"
+    if resume_text:
+        user_prompt += f"\nCANDIDATE RESUME (for context/tailoring):\n{resume_text}\n"
+
+    response = client.chat.completions.create(
+        model=OPENAI_MODEL,
+        temperature=0.6,
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": INTERVIEW_QUESTIONS_SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ],
+    )
+    return json.loads(response.choices[0].message.content)

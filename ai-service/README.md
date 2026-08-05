@@ -24,3 +24,6 @@ Then `POST http://localhost:8000/tailor` with:
 
 - `GET /health`
 - `POST /tailor` → `{ tailored: {summary, skills, project_bullets}, ats_score, matched_keywords, missing_keywords }`
+
+- `POST /cover-letter` → `{ resume_text, job_description, company_name?, tone? }` → `{ cover_letter }`
+- `POST /interview-questions` → `{ job_description, resume_text? }` → `{ questions: [...] }`
