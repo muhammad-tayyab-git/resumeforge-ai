@@ -10,7 +10,7 @@ optional cover letter — instead of manually rewriting a resume for every appli
 
 ## Why this exists
 
-Applying to multiple roles (Java backend, SAP, data, etc.) usually means manually
+Applying to multiple roles usually means manually
 reworking the same base resume against each job description. This project automates
 that workflow end-to-end.
 
@@ -28,6 +28,45 @@ resumeforge-ai/
 ├── frontend/      # React + TypeScript + Tailwind — user-facing app
 └── docs/          # Product spec & architecture docs
 ```
+
+## Quickstart
+
+```bash
+cp .env.example .env        # add your OPENAI_API_KEY
+docker compose up --build   # postgres + ai-service + backend
+
+# in a separate terminal
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+Each service also has its own README with instructions for running it standalone
+(`backend/README.md`, `ai-service/README.md`, `frontend/README.md`) — useful while
+iterating on one service at a time.
+
+## Current status (MVP)
+
+- [x] Upload resume (PDF/DOCX) + paste job description
+- [x] AI-tailored summary, skills, and project bullets (OpenAI)
+- [x] ATS score + matched/missing keyword breakdown
+- [x] Download tailored resume as DOCX
+- [x] Cover letter generator
+- [x] Interview question generator
+- [ ] "Explain changes" diff view
+- [ ] Resume version history
+- [ ] Auth (multi-user)
+
+See [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) for the full roadmap.
+
+## Known limitations
+
+- The backend (Spring Boot) has **not been build-verified** in this environment — no
+  Maven Central network access from the sandbox this was built in. Run `mvn spring-boot:run`
+  locally and fix any compile issues before relying on it. The frontend and ai-service
+  *have* been build/run-verified locally.
+- `DocxGenerationService` produces a clean, minimally-formatted DOCX (headings + bullet
+  text) — it does not attempt to reproduce a specific resume template/layout.
 
 ## License
 
